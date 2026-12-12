@@ -1,4 +1,4 @@
-const CACHE='choeur-v2';
+const CACHE='choeur-v3';
 const FILES=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
 'img/01.webp',
 'img/02.webp',
@@ -32,6 +32,9 @@ self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.
 // Cache d'abord ; les polices Google sont mises en cache au premier passage
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
+  // les enregistrements Dropbox passent directement par le réseau (pas de cache)
+  const h=new URL(e.request.url).hostname;
+  if(h!==location.hostname&&!h.endsWith('gstatic.com')&&!h.endsWith('googleapis.com'))return;
   e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request).then(res=>{
     if(res.ok||res.type==='opaque'){const c=res.clone();caches.open(CACHE).then(x=>x.put(e.request,c))}
     return res;
