@@ -66,6 +66,38 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset
 .cover{position:relative}
 .nightc{position:absolute;top:calc(12px + env(safe-area-inset-top));right:16px}
 .nt{font-size:19px}
+/* UX : barre compacte, masquage au défilement, mini-lecteur, reprise */
+.bar{transition:transform .22s ease}
+.bar.hid{transform:translateY(-100%)}
+.zbar{flex-wrap:nowrap;gap:6px;padding:10px 12px 0}
+.zbar .ib{height:40px;min-width:40px;font-size:14px}
+.zbar output{min-width:46px}
+#song .hint{position:relative;padding-right:44px}
+.hint button{position:absolute;top:4px;right:4px;width:36px;height:36px;border:0;background:none;color:var(--mute);font-size:15px}
+.hint.off{display:none!important}
+#resume a{display:inline-flex;align-items:center;gap:8px;margin-top:14px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px;text-decoration:none;max-width:100%}
+#resume a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mini{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9;display:flex;align-items:center;gap:12px;max-width:560px;margin:0 auto;padding:8px 10px 10px;background:var(--ink);color:var(--bg);border-radius:16px;box-shadow:0 8px 24px rgba(40,20,10,.28);overflow:hidden}
+#mini.hide{display:none}
+.mpp{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--red);color:#fff;display:grid;place-items:center}
+.mpp svg{width:20px;height:20px;fill:currentColor}
+.mtxt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.mtxt b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtxt span{font-size:12.5px;opacity:.75;font-variant-numeric:tabular-nums}
+.mclose{flex:none;width:40px;height:40px;border:0;background:none;color:inherit;opacity:.7;font-size:16px}
+.mbar{position:absolute;left:0;bottom:0;height:3px;background:var(--red);width:0}
+body.has-mini main{padding-bottom:84px}
+@media(max-height:520px) and (orientation:landscape){
+  #vSong .player{grid-template-columns:auto 1fr auto;padding:8px 12px;gap:0 14px}
+  #vSong .pp{width:46px;height:46px;grid-column:1;grid-row:1/3}
+  #vSong .ptop{grid-column:2;grid-row:1}
+  #vSong .pbar{grid-column:2;grid-row:2}
+  #vSong .ptools{grid-column:3;grid-row:1/3;border:0;margin:0;padding:0;flex-wrap:nowrap}
+  #vSong .ptools .sp{display:none}
+  .voice{padding-top:8px}
+  .zbar{padding-top:6px}
+}
+:root[data-night] #mini{background:#1a1716;color:#e6ded7}
 /* crédits et liens */
 .credits{border-top:1px solid var(--line);padding:28px 0 36px;text-align:center}
 .strip{height:98px;background:var(--cream) url(deco/motif.webp) center top/50px 98px repeat;border-top:3px solid var(--red)}
@@ -136,7 +168,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset
   <header class="cover"><button class="ib nt nightc" aria-label="Mode nuit">🌙</button>
     <div class="badge"><h1 aria-label="Le chœur de Noël dans le Métropolitain qu'il est bien"><span>Le chœur</span><span class="big">de Noël</span><span class="sm">dans le</span><span class="sm">Métropolitain</span><span class="sm">qu'il est bien</span></h1><p class="tag">chante noël et c'est bien</p></div>
   </header>
-  <div class="intro wrap"><p class="rep">Répertoire · 25 chants</p><div class="voice" id="vHome"></div></div>
+  <div class="intro wrap"><p class="rep">Répertoire · 25 chants</p><div class="voice" id="vHome"></div><div id="resume"></div></div>
   <ul class="list wrap" id="list"></ul>
   <footer class="credits wrap">
     <div class="rule"></div>
@@ -155,17 +187,18 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset
   </footer>
   <div class="strip" aria-hidden="true"></div>
 </div>
+<div id="mini" class="hide" role="region" aria-label="Lecteur"><button class="mpp" aria-label="Lecture"></button><div class="mtxt"><b></b><span></span></div><button class="mclose" aria-label="Arrêter la lecture">✕</button><i class="mbar"></i></div>
 <div id="song" class="hide">
   <div class="bar"><div class="wrap">
-    <button class="ib" id="back" aria-label="Retour au sommaire">☰</button>
+    <button class="ib" id="back" aria-label="Retour au sommaire">←</button>
     <h2><span class="num" id="snum"></span><span id="stitle"></span></h2>
     <div class="seg" role="group" aria-label="Affichage"><button id="mScore" aria-pressed="true">Partition</button><button id="mLyr" aria-pressed="false">Paroles</button></div>
     <div class="tools" id="fsTools"><button class="ib" id="fsm" aria-label="Texte plus petit">A−</button><button class="ib" id="fsp" aria-label="Texte plus grand">A+</button></div><button class="ib nt" aria-label="Mode nuit">🌙</button>
   </div></div>
   <div class="wrap"><div class="voice" id="vSong"></div></div>
   <div id="scoreWrap" class="scorebox">
-    <div class="zbar"><button class="ib" id="zm" aria-label="Dézoomer">−</button><output id="zv">100 %</output><button class="ib" id="zp" aria-label="Zoomer">+</button><button class="ib" id="z1">Ajuster</button><button class="ib" id="land">Plein écran paysage</button></div>
-    <p class="hint">Astuce : tournez le téléphone en paysage pour lire la partition plus grand. Pincez pour zoomer.</p>
+    <div class="zbar"><button class="ib" id="zm" aria-label="Dézoomer">−</button><output id="zv">100 %</output><button class="ib" id="zp" aria-label="Zoomer">+</button><button class="ib" id="z1">Ajuster</button><button class="ib" id="land" aria-label="Plein écran paysage">⛶ Plein écran</button></div>
+    <p class="hint" id="hint">Astuce : tournez le téléphone en paysage pour lire la partition plus grand. Pincez pour zoomer. <button id="hintx" aria-label="Masquer l'astuce">✕</button></p>
     <div class="score" id="score"></div>
   </div>
   <main class="wrap">
@@ -193,7 +226,7 @@ const rawUrl=u=>u.replace(/([?&])dl=0\b/,'$1raw=1');
 const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 function chips(){return '<div class="chips" role="group" aria-label="Ma voix">'+VOICES.map(v=>`<button data-v="${v.id}" aria-pressed="${v.id===voice}">${v.label}</button>`).join('')+'</div>'}
 function renderVoice(){
-  document.querySelectorAll('#vSong audio').forEach(a=>a.pause());
+  document.querySelectorAll('#vSong audio').forEach(a=>a.pause());miniA=null;updMini();
   $('vHome').innerHTML='<span class="lbl">Ma voix :</span>'+chips();
   const el=$('vSong'),v=V();
   if(cur<0){el.innerHTML='';return}
@@ -231,6 +264,7 @@ function renderVoice(){
   rb.onclick=()=>{ri=(ri+1)%rates.length;store.set('rate',rates[ri]);setRate()};
   const lb=el.querySelector('[data-loop]');lb.onclick=()=>{a.loop=!a.loop;lb.setAttribute('aria-pressed',a.loop)};
   el.querySelector('[data-back]').onclick=()=>{a.currentTime=Math.max(0,a.currentTime-10)};
+  hookMini(a,v,el.querySelector('.player'));
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-v]');if(b){voice=b.dataset.v===voice&&b.closest('#vHome')?'':b.dataset.v;store.set('voice',voice);vEdit=false;renderVoice();return}
@@ -261,14 +295,14 @@ function applyMode(){
 function show(i){
   cur=i;const s=S[i];
   $('home').classList.add('hide');$('song').classList.remove('hide');
-  $('snum').textContent=s.n;$('stitle').textContent=s.t;document.title=s.n+'. '+s.t;
+  store.set('last',s.n);$('snum').textContent=s.n;$('stitle').textContent=s.t;document.title=s.n+'. '+s.t;
   $('score').replaceChildren(imgs[i]);setZoom(1);$('lyr').innerHTML=lyrHTML(s);
   const p=S[i-1],n=S[i+1];
   $('prev').innerHTML=p?`<small>← Précédent</small>${p.n}. ${p.t}`:'<small>←</small>Sommaire';
   $('next').innerHTML=n?`<small>Suivant →</small>${n.n}. ${n.t}`:'<small>→</small>Sommaire';
   vEdit=false;renderVoice();applyMode();window.scrollTo(0,0);
 }
-function home(){cur=-1;renderVoice();$('song').classList.add('hide');$('home').classList.remove('hide');document.title='Chœur de Noël'}
+function home(){cur=-1;renderVoice();renderResume();$('song').classList.add('hide');$('home').classList.remove('hide');document.title='Chœur de Noël'}
 function route(){const m=/^#chant-(\d+)$/.exec(location.hash);const i=m?S.findIndex(s=>s.n===+m[1]):-1;i>=0?show(i):home()}
 const go=i=>{location.hash=(i>=0&&i<S.length)?'chant-'+S[i].n:'sommaire'};
 $('back').onclick=()=>go(-1);
@@ -302,6 +336,38 @@ $('land').onclick=async()=>{
 };
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){document.body.classList.remove('fs-on');try{screen.orientation.unlock()}catch(e){}}});
 document.addEventListener('keydown',e=>{if(cur<0)return;if(e.key==='ArrowLeft')go(cur-1);if(e.key==='ArrowRight')go(cur+1)});
+
+// ---- mini-lecteur : reste accessible quand le lecteur principal sort de l'écran ----
+let miniA=null,miniV=null,playerVis=true,io=null;
+const mini=$('mini'),mfmt=t=>isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'–:––';
+function updMini(){
+  const a=miniA,show=!!a&&cur>=0&&!playerVis&&(!a.paused||a.currentTime>0);
+  mini.classList.toggle('hide',!show);document.body.classList.toggle('has-mini',show);
+  if(!show)return;
+  mini.querySelector('.mpp').innerHTML=a.paused?IC.play:IC.pause;mini.querySelector('.mpp').setAttribute('aria-label',a.paused?'Lecture':'Pause');
+  mini.querySelector('b').textContent=S[cur].n+'. '+S[cur].t;
+  mini.querySelector('span').textContent='🎧 '+miniV.label+' · '+mfmt(a.currentTime)+' / '+mfmt(a.duration);
+  mini.querySelector('.mbar').style.width=(a.duration?a.currentTime/a.duration*100:0)+'%';
+}
+function hookMini(a,v,box){
+  miniA=a;miniV=v;playerVis=true;
+  ['play','pause','ended','timeupdate','loadedmetadata'].forEach(ev=>a.addEventListener(ev,updMini));
+  if(io)io.disconnect();
+  if('IntersectionObserver' in window){io=new IntersectionObserver(es=>{playerVis=es[0].isIntersecting;updMini()},{rootMargin:'-60px 0px 0px 0px'});io.observe(box)}
+}
+mini.querySelector('.mpp').onclick=()=>{if(!miniA)return;miniA.paused?miniA.play().catch(()=>{}):miniA.pause()};
+mini.querySelector('.mclose').onclick=()=>{if(!miniA)return;miniA.pause();miniA.currentTime=0;updMini()};
+// ---- barre du chant masquée en descendant, réapparaît en remontant ----
+{let lastY=0;addEventListener('scroll',()=>{const y=scrollY,bar=document.querySelector('.bar');
+  if(cur<0||document.body.classList.contains('fs-on')){bar.classList.remove('hid');lastY=y;return}
+  if(y>lastY+6&&y>140)bar.classList.add('hid');else if(y<lastY-6||y<80)bar.classList.remove('hid');
+  if(Math.abs(y-lastY)>6)lastY=y},{passive:true})}
+// ---- astuce masquable ----
+if(store.get('hintOff',false))$('hint').classList.add('off');
+$('hintx').onclick=()=>{$('hint').classList.add('off');store.set('hintOff',true)};
+// ---- reprendre le dernier chant ouvert ----
+function renderResume(){const n=store.get('last',0),s=S.find(x=>x.n===n);
+  $('resume').innerHTML=s?`<a href="#chant-${s.n}">↩ <span>Reprendre : ${s.n}. ${esc(s.t)}</span></a>`:''}
 window.addEventListener('hashchange',route);route();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
