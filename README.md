@@ -17,4 +17,4 @@ Après une première ouverture, tout fonctionne **hors ligne**.
 - Mode nuit 🌙 (fond noir pur, partitions inversées) pour économiser la batterie.
 
 ## Mettre à jour
-Après toute modification d'un fichier, changer la version dans `sw.js` (`choeur-v1` → `choeur-v2`, etc.) pour que les téléphones récupèrent la nouvelle version.
+Les modifications de `index.html` arrivent toutes seules (la page est chargée depuis le réseau quand il y en a). Pour les autres fichiers (images, icônes), changer la version dans `sw.js` (`choeur-v8` → `choeur-v9`, etc.).
