@@ -1,4 +1,4 @@
-const CACHE='choeur-v3';
+const CACHE='choeur-v4';
 const FILES=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
 'img/01.webp',
 'img/02.webp',

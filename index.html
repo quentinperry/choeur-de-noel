@@ -30,7 +30,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset
 .cover .rule{width:56px;height:3px;background:var(--red);margin:0 auto 22px}
 .cover h1{font-size:clamp(28px,7vw,42px);line-height:1.08;margin:0 0 14px;font-weight:800;text-wrap:balance}
 .cover p{margin:0;color:var(--mute);font-size:16px}
-.list{list-style:none;margin:8px 0 48px;padding:0}
+.list{list-style:none;margin:8px auto 32px;padding:0}
 .list button{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:8px 4px;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;font-size:17px;font-weight:600}
 .num{flex:none;display:inline-grid;place-items:center;width:40px;height:40px;background:var(--red);color:#fff;font-weight:800;font-size:19px;border-radius:4px}
 /* song */
@@ -54,6 +54,15 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset
 .cover.wrap{padding-top:calc(64px + env(safe-area-inset-top));padding-bottom:28px}
 .nightc{position:absolute;top:calc(12px + env(safe-area-inset-top));right:16px}
 .nt{font-size:19px}
+/* crédits et liens */
+.credits{border-top:1px solid var(--line);padding:28px 0 56px;text-align:center}
+.credits h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0 0 12px;font-weight:600}
+.credits .rule{width:40px;height:3px;background:var(--red);margin:0 auto 22px}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 26px;padding:0;list-style:none}
+.links a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--card);border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.links a small{font-weight:400;color:var(--mute);font-size:13px}
+.cds a{border-color:var(--red)}
+.credits p{margin:0;color:var(--mute);font-size:14px}
 /* ma voix : renvoi vers l'enregistrement de sa tessiture */
 .voice{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0 0}
 .voice .lbl{font-size:14px;color:var(--mute);margin-right:2px}
@@ -95,6 +104,21 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset
 <div id="home">
   <header class="cover wrap"><button class="ib nt nightc" aria-label="Mode nuit">🌙</button><div class="rule"></div><h1>Chœur de Noël dans le Métropolitain qu'il est bien</h1><p>Répertoire · 2022</p><div class="voice" id="vHome"></div></header>
   <ul class="list wrap" id="list"></ul>
+  <footer class="credits wrap">
+    <div class="rule"></div>
+    <h2>Suivez le chœur</h2>
+    <ul class="links">
+      <li><a href="https://www.instagram.com/choeurmetropolitain" target="_blank" rel="noopener">📸 Instagram <small>@choeurmetropolitain</small></a></li>
+      <li><a href="https://youtube.com/channel/UCDiDEYZ8h7sANougNOoPDqQ" target="_blank" rel="noopener">▶️ YouTube</a></li>
+      <li><a href="https://www.facebook.com/groups/230499857015786/" target="_blank" rel="noopener">👥 Groupe Facebook</a></li>
+    </ul>
+    <h2>Nos CD, pour partager du love ❤️</h2>
+    <ul class="links cds">
+      <li><a href="https://open.spotify.com/album/4iCE42sxnipcx36lShAKA6" target="_blank" rel="noopener">💿 CD 1 <small>2014 · Spotify</small></a></li>
+      <li><a href="https://open.spotify.com/album/4LPerIOnXeBdkG9A1vFuO2" target="_blank" rel="noopener">💿 CD 2 <small>2024 · Spotify</small></a></li>
+    </ul>
+    <p>Chœur de Noël dans le Métropolitain qu'il est bien<br>Partitions, paroles et enregistrements : le Chœur Métropolitain</p>
+  </footer>
 </div>
 <div id="song" class="hide">
   <div class="bar"><div class="wrap">
