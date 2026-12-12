@@ -54,6 +54,19 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset
 .cover.wrap{padding-top:calc(64px + env(safe-area-inset-top));padding-bottom:28px}
 .nightc{position:absolute;top:calc(12px + env(safe-area-inset-top));right:16px}
 .nt{font-size:19px}
+/* ma voix : renvoi vers l'enregistrement de sa tessiture */
+.voice{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0 0}
+.voice .lbl{font-size:14px;color:var(--mute);margin-right:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 14px;border:1px solid var(--line);background:var(--card);border-radius:999px;font-size:15px;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.listen{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;background:var(--red);color:#fff;font-weight:600;font-size:15px;text-decoration:none}
+.listen:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.vchg{border:0;background:none;color:var(--mute);font-size:14px;text-decoration:underline;padding:8px 4px;min-height:44px}
+.cover .voice{flex-direction:column;padding-top:18px}
+.cover .chips{justify-content:center}
+:root[data-night] .listen,:root[data-night] .chips button[aria-pressed=true]{color:#e6ded7}
+
 .score{overflow:auto;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;max-width:1500px;margin:0 auto}
 .score img{display:block;width:100%;max-width:none;height:auto}
 .zbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:8px 12px 0}
@@ -75,7 +88,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset
 @media(max-width:600px){.bar h2{flex:1 1 calc(100% - 64px);font-size:16px}.bar h2 span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar .num{width:40px;height:40px;font-size:20px}.seg{flex:1}.seg button{flex:1}.wrap{padding:0 12px}}
 </style></head><body>
 <div id="home">
-  <header class="cover wrap"><button class="ib nt nightc" aria-label="Mode nuit">🌙</button><div class="rule"></div><h1>Chœur de Noël dans le Métropolitain qu'il est bien</h1><p>Répertoire · 2022</p></header>
+  <header class="cover wrap"><button class="ib nt nightc" aria-label="Mode nuit">🌙</button><div class="rule"></div><h1>Chœur de Noël dans le Métropolitain qu'il est bien</h1><p>Répertoire · 2022</p><div class="voice" id="vHome"></div></header>
   <ul class="list wrap" id="list"></ul>
 </div>
 <div id="song" class="hide">
@@ -85,6 +98,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset
     <div class="seg" role="group" aria-label="Affichage"><button id="mScore" aria-pressed="true">Partition</button><button id="mLyr" aria-pressed="false">Paroles</button></div>
     <div class="tools" id="fsTools"><button class="ib" id="fsm" aria-label="Texte plus petit">A−</button><button class="ib" id="fsp" aria-label="Texte plus grand">A+</button></div><button class="ib nt" aria-label="Mode nuit">🌙</button>
   </div></div>
+  <div class="wrap"><div class="voice" id="vSong"></div></div>
   <div id="scoreWrap" class="scorebox">
     <div class="zbar"><button class="ib" id="zm" aria-label="Dézoomer">−</button><output id="zv">100 %</output><button class="ib" id="zp" aria-label="Zoomer">+</button><button class="ib" id="z1">Ajuster</button><button class="ib" id="land">Plein écran paysage</button></div>
     <p class="hint">Astuce : tournez le téléphone en paysage pour lire la partition plus grand. Pincez pour zoomer.</p>
@@ -101,6 +115,36 @@ const S=[{"n": 1, "t": "Deck the Halls", "img": "img/01.webp", "ly": [["<b>1<\/b
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let mode=store.get('mode','score'), fs=store.get('fs',19), cur=-1;
+// ---- Ma voix : renvoi vers les mp3 Dropbox ----
+// Lien public du dossier Dropbox ; pour qu'un bouton ouvre directement le bon mp3,
+// renseigner le lien public du sous-dossier de chaque voix dans "url".
+const DROPBOX='https://www.dropbox.com/scl/fo/yb2mx4ej3wjcdikcdkbx1/h?rlkey=0ssimbf7onmgmv1jndz7g9eqi&dl=0';
+const VOICES=[
+ {k:'1',id:'tutti',label:'Tutti',url:''},
+ {k:'2',id:'soprano',label:'Soprano',url:''},
+ {k:'3',id:'alto',label:'Alto',url:''},
+ {k:'4',id:'tenor',label:'Ténor',url:''},
+ {k:'5',id:'basse',label:'Basse',url:''}];
+const MP3={"2": {"22": "2-22-Hark the angels-soprano.mp3", "25": "2-25-ding-dong-merrily-on-high-soprano.mp3", "15": "2-15-Give love for christmas day-soprano solo.mp3", "3": "2-03-god-ye-rest-soprano.mp3", "19": "2-19-Michaud veillait-soprano solo.mp3", "5": "2-05-we-wish-you-soprano.mp3", "6": "2-06-anges-campagne-soprano.mp3", "16": "2-16-entre le boeuf et l'ane gris-soprano-solo.mp3", "10": "2-10-fort-de-france-soprano.mp3", "13": "2-13-stille nacht-soprano.mp3", "23": "2-23-przybiezeli do betlejem-soprano.mp3", "7": "2-07-carol bells-soprano.mp3", "14": "2-14-AngelGabriel-soprano-solo.mp3", "20": "2-20-All I want-soprano solo.mp3", "8": "2-08-feliz-soprano.mp3", "4": "2-04-divin-enfant-soprano.mp3", "12": "2-12-twelve days- soprano.mp3", "1": "2-01-deck the hall -soprano.mp3", "9": "2-09-Pujdem spolu-soprano.mp3", "11": "2-11-Holy night-soprano .mp3", "18": "2-18-Boas Festas-soprano-solo.mp3", "21": "2-21-vive le vent-soprano.mp3", "2": "2-02-o tannenbaum -soprano.mp3", "24": "2-24-petit papa Noël-v3-Soprano.mp3", "17": "2-17-o come ye faithfull-soprano-solo.mp3"}, "5": {"14": "5-14-AngelGabriel-basse-solo.mp3", "21": "5-21-vive le vent-basse.mp3", "12": "5-12-twelve days-basse.mp3", "8": "5-08-feliz-basse.mp3", "15": "5-15-Give love for christmas day-basse solo.mp3", "11": "5-11-Holy night-basse .mp3", "10": "5-10-fort-de-france-basse.mp3", "18": "5-18-Boas Festas-basse-solo.mp3", "16": "5-16-entre le boeuf et l'ane gris-basse-solo.mp3", "9": "5-09-Pujdem spolu-basse.mp3", "24": "5-24-petit papa Noël-V3-Bass.mp3", "5": "5-05-we-wish-you-basse.mp3", "17": "5-17-o come ye faithfull-basse-solo.mp3", "3": "5-03-god-ye-rest-basse.mp3", "19": "5-19-Michaud veillait-basse solo.mp3", "25": "5-25-ding-dong-merrily-on-high-basse.mp3", "2": "5-02-o tannenbaum -basse.mp3", "23": "5-23-przybiezeli do betlejem-basse.mp3", "6": "5-06-anges-campagne-basse.mp3", "20": "5-20-All I want-basse solo.mp3", "7": "5-07-carol bells-basse.mp3", "22": "5-22-Hark the angels-bass.mp3", "13": "5-13-stille nacht-basse.mp3", "4": "5-04-divin-enfant-basse.mp3", "1": "5-01-deck the hall-percus-basse.mp3"}, "3": {"21": "3-21-vive le vent-alto.mp3", "20": "3-20-All I want-alto solo.mp3", "11": "3-11-Holy night-alto .mp3", "6": "3-06-anges-campagne-alto.mp3", "1": "3-01-deck the hall-percus -alto.mp3", "8": "3-08-feliz-alto.mp3", "2": "3-02-o tannenbaum -alto.mp3", "10": "3-10-fort-de-france-alto.mp3", "4": "3-04-divin-enfant-alto.mp3", "23": "3-23 przybieżeli do betlejem - Alto.mp3", "9": "3-09-Pujdem spolu-alto.mp3", "13": "3-13-stille nacht-alto.mp3", "3": "3-03-god-ye-rest-alto.mp3", "22": "3-22-Hark the angels-alto.mp3", "5": "3-05-we-wish-you-alto.mp3", "18": "3-18-Boas Festas-alto-solo.mp3", "24": "3-24-petit papa Noël-v3-Alto.mp3", "7": "3-07-carol bells-alto.mp3", "25": "3-25-ding-dong-merrily-on-high-alto.mp3", "14": "3-14-AngelGabriel-alto-solo.mp3", "17": "3-17-o come ye faithfull-alto-solo.mp3", "16": "3-16-entre le boeuf et l'ane gris-alto-solo.mp3", "19": "3-19-Michaud veillait-alto solo.mp3", "12": "3-12-twelve days- alto.mp3", "15": "3-15-Give love for christmas day-alto solo.mp3"}, "1": {"18": "1-18-Boas Festas-tutti.mp3", "10": "1-10-fort-de-france-tutti.mp3", "1": "1-01-deck the hall -tutti.mp3", "7": "1-07-carol bells-tutti.mp3", "4": "1-04-divin-enfant-tutti.mp3", "17": "1-17-o come ye faithfull-tutti.mp3", "13": "1-13-stille nacht-tutti.mp3", "25": "1-25-ding-dong-merrily-on-high-tutti.mp3", "23": "1-23-przybiezeli do betlejem-tutti.mp3", "14": "1-14-AngelGabriel-tutti.mp3", "8": "1-08-feliz-tutti.mp3", "12": "1-12-twelve days-tutti.mp3", "15": "1-15-Give love for christmas day-tutti.mp3", "9": "1-09-Pujdem spolu-tutti.mp3", "24": "1-24-petit papa Noël-v3-tutti.mp3", "6": "1-06-anges-campagne-tutti.mp3", "11": "1-11-Holy night-Tutti .mp3", "2": "1-02-o tannenbaum -tutti.mp3", "19": "1-19-Michaud veillait tutti.mp3", "5": "1-05-we-wish-you-tutti.mp3", "16": "1-16-entre le boeuf et l'ane gris-tutti.mp3", "21": "1-21-vive le vent-tutti.mp3", "3": "1-03-god-ye-rest-tutti.mp3", "20": "1-20-All I want-tutti.mp3", "22": "1-22-Hark the angels-tutti.mp3"}, "4": {"23": "4-23 przybieżeli do betlejem - Ténor.mp3", "15": "4-15-Give love for christmas day-tenor solo.mp3", "13": "4-13-stille nacht-tenor.mp3", "4": "4-04-divin-enfant-tenor.mp3", "5": "4-05-we-wish-you-tenor.mp3", "12": "4-12-twelve days- tenor.mp3", "10": "4-10-fort-de-france-tenor.mp3", "24": "4-24-petit papa Noël-v3-Tenor.mp3", "3": "4-03-god-ye-rest-tenor.mp3", "19": "4-19-Michaud veillait-tenor solo.mp3", "20": "4-20-All I want-tenor solo.mp3", "8": "4-08-feliz-tenor.mp3", "21": "4-21-vive le vent-tenor.mp3", "17": "4-17-o come ye faithfull-tenor-solo.mp3", "1": "4-01-deck the hall-percus-tenor.mp3", "22": "4-22-Hark the angels-tenor.mp3", "7": "4-07-carol bells-tenor.mp3", "11": "4-11-Holy night-tenor .mp3", "25": "4-25-ding-dong-merrily-on-high-tenor.mp3", "14": "4-14-AngelGabriel-tenor-solo.mp3", "6": "4-06-anges-campagne-tenor.mp3", "9": "4-09-Pujdem spolu-tenor.mp3", "18": "4-18-Boas Festas-tenor-solo.mp3", "2": "4-02-o tannenbaum -tenor.mp3", "16": "4-16-entre le boeuf et l'ane gris-tenor-solo.mp3"}};
+let voice=store.get('voice',''),vEdit=false;
+const V=()=>VOICES.find(v=>v.id===voice);
+function mp3Link(v,n){const f=MP3[v.k]&&MP3[v.k][n];if(!f)return '';return v.url?v.url+(v.url.includes('?')?'&':'?')+'preview='+encodeURIComponent(f):DROPBOX}
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+function chips(){return '<div class="chips" role="group" aria-label="Ma voix">'+VOICES.map(v=>`<button data-v="${v.id}" aria-pressed="${v.id===voice}">${v.label}</button>`).join('')+'</div>'}
+function renderVoice(){
+  $('vHome').innerHTML='<span class="lbl">Ma voix :</span>'+chips();
+  const el=$('vSong'),v=V();
+  if(cur<0){el.innerHTML='';return}
+  if(!v||vEdit){el.innerHTML='<span class="lbl">Ma voix :</span>'+chips();return}
+  const u=mp3Link(v,S[cur].n);
+  el.innerHTML=u?`<a class="listen" href="${esc(u)}" target="_blank" rel="noopener">🎧 Écouter (${v.label}) ↗</a><button class="vchg" data-chg>Changer de voix</button>`
+    :`<span class="lbl">Pas d'enregistrement ${v.label} pour ce chant.</span><button class="vchg" data-chg>Changer de voix</button>`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-v]');if(b){voice=b.dataset.v===voice&&b.closest('#vHome')?'':b.dataset.v;store.set('voice',voice);vEdit=false;renderVoice();return}
+  if(e.target.closest('[data-chg]')){vEdit=true;renderVoice()}
+});
+
 let night=store.get('night',(()=>{try{return matchMedia('(prefers-color-scheme: dark)').matches}catch(e){return false}})());
 function applyNight(){
   document.documentElement.toggleAttribute('data-night',night);
@@ -130,9 +174,9 @@ function show(i){
   const p=S[i-1],n=S[i+1];
   $('prev').innerHTML=p?`<small>← Précédent</small>${p.n}. ${p.t}`:'<small>←</small>Sommaire';
   $('next').innerHTML=n?`<small>Suivant →</small>${n.n}. ${n.t}`:'<small>→</small>Sommaire';
-  applyMode();window.scrollTo(0,0);
+  vEdit=false;renderVoice();applyMode();window.scrollTo(0,0);
 }
-function home(){cur=-1;$('song').classList.add('hide');$('home').classList.remove('hide');document.title='Chœur de Noël'}
+function home(){cur=-1;renderVoice();$('song').classList.add('hide');$('home').classList.remove('hide');document.title='Chœur de Noël'}
 function route(){const m=/^#chant-(\d+)$/.exec(location.hash);const i=m?S.findIndex(s=>s.n===+m[1]):-1;i>=0?show(i):home()}
 const go=i=>{location.hash=(i>=0&&i<S.length)?'chant-'+S[i].n:'sommaire'};
 $('back').onclick=()=>go(-1);
